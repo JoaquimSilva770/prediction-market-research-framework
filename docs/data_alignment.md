@@ -1,13 +1,9 @@
-# Data Alignment
+# Matching quotes to decision times
 
-Prediction-market and financial-market data often arrive on different clocks.
+Suppose the underlying moves at 09:02:00. The last prediction quote arrived at 09:00:12 and the next arrives at 09:02:08. At 09:02:00 I can use only the first quote, which is already 108 seconds old.
 
-The alignment issues I care about:
+In [the alignment function](../src/data/timestamp_alignment.py), a backward as-of join keeps the original quote time in `prediction_timestamp_utc`. The age in `prediction_stale_minutes` is 1.8 in this example. If the age exceeds the chosen limit, the joined quote fields become missing.
 
-- Prediction-market prices may update irregularly.
-- Financial assets may trade only during exchange hours.
-- A merged row must not use a prediction-market price that was not yet observable.
-- Forward-filled values need an explicit staleness measure.
-- Overnight and weekend gaps need deliberate handling.
+An unchanged price can come from a fresh observation. I measure age from the observation time, independently of the last price change.
 
-The timestamp-alignment helpers make lookahead bias visible rather than hidden.
+When working with bars, the decision time must reflect when the close became available. A bar labelled with its start time can contain later observations. In particular, `resample_last_observation` uses pandas' default interval labels, so a one-minute bar labelled 09:02 can contain the 09:02:08 quote.

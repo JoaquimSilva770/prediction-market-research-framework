@@ -52,7 +52,10 @@ def resample_last_observation(
     timestamp_col: str = "timestamp_utc",
     frequency: str = "1min",
 ) -> pd.DataFrame:
-    """Resample a time series to regular intervals using the last observation."""
+    """Take the last non-null value per column in each interval.
+
+    Minute bars are labelled by their start time, before the close is known.
+    """
 
     data = frame.copy()
     data[timestamp_col] = pd.to_datetime(data[timestamp_col], utc=True)

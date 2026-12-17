@@ -1,9 +1,4 @@
-"""Synthetic market-data generators for public examples.
-
-The functions in this module deliberately create toy data. They are useful for
-demonstrating research mechanics without relying on live datasets, market
-selection, or production strategy parameters.
-"""
+"""Generate underlying prices, contract quotes and event windows on a common clock."""
 
 from __future__ import annotations
 
@@ -69,7 +64,7 @@ def make_synthetic_event_windows(
     event_every: int = 60,
     window_minutes: int = 20,
 ) -> pd.DataFrame:
-    """Create toy event windows over a timestamp series."""
+    """Space event starts by row count and measure each window in minutes."""
 
     ts = pd.to_datetime(timestamps).sort_values().reset_index(drop=True)
     rows: list[dict[str, object]] = []

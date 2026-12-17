@@ -1,4 +1,4 @@
-"""Deterministic illustrative inputs for the four case-study designs."""
+"""Simulated order books with a delayed response to underlying returns."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def make_case_trade_table(
     start: str = "2026-01-05 14:30:00+00:00",
     seed: int | None = None,
 ) -> pd.DataFrame:
-    """Build a toy one-minute trade table for one economic mapping.
+    """Generate one-minute Yes and No books for a contract.
 
     Every timestamp has separate Yes and No rows, three displayed price levels,
     displayed size, a stale-quote measure and a rolling discrepancy signal. The

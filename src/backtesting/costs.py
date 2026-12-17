@@ -1,4 +1,4 @@
-"""Toy transaction cost functions."""
+"""Proportional trading costs based on turnover."""
 
 from __future__ import annotations
 

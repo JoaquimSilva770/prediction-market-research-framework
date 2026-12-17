@@ -1,4 +1,4 @@
-"""Inventory bookkeeping for toy market-making examples."""
+"""Track signed fills and inventory exposure."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def update_inventory(current_inventory: float, fill_size: float, *, side: str) -
 
 
 def inventory_penalty(inventory: float, *, penalty_rate: float = 0.01) -> float:
-    """Quadratic toy penalty for carrying inventory."""
+    """Charge the same quadratic penalty for long and short inventory."""
 
     return penalty_rate * inventory**2
 

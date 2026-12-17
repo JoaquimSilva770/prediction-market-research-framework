@@ -1,1 +1,1 @@
-"""Example signal functions."""
+"""Signal thresholds and position limits."""

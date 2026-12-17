@@ -1,2 +1,2 @@
-"""Toy market-making helpers."""
+"""Inventory and quote calculations for simulated contracts."""
 

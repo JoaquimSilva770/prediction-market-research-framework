@@ -1,30 +1,25 @@
-# Execution Realism
+# Fills and open positions
 
-The first version of the framework used top-of-book prices for simple examples. I extended the structure to separate signal generation from execution quality.
+[Notebook 04](../notebooks/04_multi_position_execution_backtest.ipynb) has one row per minute for each outcome. A positive signal can buy Yes and a negative one can buy No. Entries need valid history, enough time left, a fresh two-sided book and an ask within the price limit.
 
-The execution model now treats a marketable order as a walk through displayed order-book levels:
+## Buying across levels
 
-- buys consume ask levels from the best ask upward
-- sells consume bid levels from the best bid downward
-- entry fills stop once the effective spread is wider than the row-level tolerance
-- exit fills use available bids without requiring an ask or reapplying the entry-spread limit
-- partial fills are recorded separately from full fills
-- residual size remains open after a partial exit
-- multiple positions can remain open at the same time
-- the engine attempts to close open positions on the last available row for their own outcome side
+I compare each ask with the best bid on that row. The largest acceptable difference is `adjusted_max_spread`. It rises with the absolute rolling deviation up to a fixed cap. The engine buys from the cheapest ask up to this limit, stopping when it fills the requested size or runs out of eligible depth. A zero fill leaves the position list unchanged.
 
-Positions share the remaining bid depth within each timestamp/outcome row, including the final close attempt. A fill reduces the size available to subsequent exits. Depth resets for the next input row; this does not model replenishment across repeated or carried-forward snapshots.
+## Exits
 
-The backtest returns three tables: exit fills, row diagnostics and remaining positions. The summary counts completed positions separately from exit fills and combines a position's partial exits before calculating win rate or average P&L. Realised P&L includes all exits, including partial exits from positions that remain open. Exit volume measures shares sold, not two-sided cash turnover.
+I measure the stop loss from the entry bid so that paying the initial spread cannot trigger it on its own. In the example the stop activates after ten minutes. The take profit uses the average entry fill price and is active immediately.
 
-Remaining positions retain their size and cost basis. Their own outcome's final bid provides an indicative mark only when it is available and within the freshness limit. It does not assume enough depth to liquidate the full position. Total P&L combines realised and unrealised P&L; it is left missing if any remaining position cannot be marked.
+An exit requires a fresh bid for the outcome held. It can use that bid even when the ask is missing. All positions exiting against one snapshot share its three bid levels. A partial exit leaves the remaining quantity open with its original cost per unit and exit thresholds.
 
-The trade table supplies `adjusted_max_spread`: a base allowance plus a multiple of the absolute rolling deviation, capped at a maximum. The engine uses that column when present, otherwise it calculates the same rule. Depth determines the quantity filled; it does not increase the allowance. Quote freshness is a separate eligibility check, not a spread adjustment.
+The engine attempts a final sale on the last row for each outcome. Depth resets between rows. If successive rows repeat the same snapshot, the model may overstate available liquidity.
 
-At entry, each position stores the observed bid, its average fill price and two fixed exit thresholds. The stop-loss threshold is the entry bid minus the stop-loss offset, so the initial spread is not counted as a new adverse move. It becomes active after the specified delay. The take-profit threshold is the average entry fill price plus the profit offset and has no activation delay. Exits must match the position's outcome and use a fresh bid, including final close attempts. Partial exits retain the original thresholds.
+## Reading the results
 
-Entry direction comes from the rolling deviation and must match the row's outcome. Entries also require positive desired size, a two-sided book, acceptable freshness, the price-saturation check, liquidity and timing flags. An `entry_side` label does not override those conditions. The examples retain simplified generated signals and illustrative numerical settings rather than replaying historical trades.
+The [backtester](../src/backtesting/multi_position_backtester.py) returns three tables.
 
-The same implementation is used for all four case designs. This makes differences in payoff mapping explicit without changing the fill and position-accounting rules from case to case.
+- **Exit fills.** Each sale contributes to realised P&L. Exit volume counts shares sold. Win rate and average P&L combine all the fills for each completed position.
+- **Row diagnostics.** A row records entry eligibility, any actual entry and the number of open positions after processing that row.
+- **Open positions.** The remaining cost basis stays on the ledger. I use the last fresh bid on the final row for an indicative mark. Total P&L stays missing if any position lacks a valid mark. Even a valid bid may have too little size to liquidate the full position.
 
-The implementation is intentionally compact. It is designed to show the accounting logic behind multi-position event backtests, not to claim a live trading edge.
+Execution prices include the spread and any movement through the displayed levels. The example excludes exchange fees and latency costs.

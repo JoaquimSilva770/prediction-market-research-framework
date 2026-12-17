@@ -1,4 +1,4 @@
-"""A small event-driven backtester skeleton for synthetic data."""
+"""Apply positions to subsequent price changes and deduct trading costs."""
 
 from __future__ import annotations
 

@@ -1,20 +1,11 @@
-# Research Process
+# Testing a delayed response
 
-I treat prediction-market research as a data-alignment and hypothesis-testing problem, not as a search for one lucky backtest.
+I start with a contract and an underlying whose price might carry information about the outcome. The expected direction matters. For the Fed example a fall in the Treasury futures price is consistent with higher expected rates, so I reverse the return sign before comparing it with the Yes price.
 
-The workflow:
+I keep three questions separate.
 
-1. Define a clean research question.
-2. Generate or load time series with known timestamp semantics.
-3. Align observations without using future information.
-4. Build rolling features using only data available at each timestamp.
-5. Simulate execution with transaction costs and stale-data checks.
-6. Inspect robustness before interpreting any result.
+1. **Was the price observable?** The [alignment example](data_alignment.md) retains the time of the last quote.
+2. **How unusual was the move?** The [four-case notebook](../notebooks/04_multi_position_execution_backtest.ipynb) compares the discrepancy with prior observations. A large discrepancy can also occur when a stale quote finally updates.
+3. **Could the order fill?** The [execution model](execution_realism.md) checks price and size at each book level. Several exits at one timestamp compete for the same liquidity.
 
-The four-case execution example keeps the economic mapping separate from the engine. Tesla, Bitcoin, crude oil and the Federal Reserve case share one schema and execution model, while each case retains its own linked series, payoff structure, sign convention and measurement limitation.
-
-This public repo uses generated data so the process can be reviewed without relying on live datasets or production strategy details.
-
-## No-Overfit Principle
-
-I do not choose thresholds, horizons, or filters because they maximise one historical result. Serious research separates discovery, validation, and stress testing.
+The generated examples test these mechanics. A historical study would also need independent data, a predeclared evaluation window and sensitivity checks on timing and costs.

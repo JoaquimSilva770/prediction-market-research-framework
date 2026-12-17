@@ -31,11 +31,7 @@ def add_rolling_zscore(
     window: int,
     min_periods: int | None = None,
 ) -> pd.DataFrame:
-    """Add a rolling z-score column.
-
-    The z-score is generic. Public examples avoid production trigger levels and
-    strategy-specific transformations.
-    """
+    """Standardise each value using a trailing window that includes the current row."""
 
     data = add_rolling_mean_std(
         frame,

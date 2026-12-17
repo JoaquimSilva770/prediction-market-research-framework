@@ -31,4 +31,4 @@ Every case uses the same interface:
 7. Limit entry asks by the signal-based spread allowance; sell into available bids on a valid exit.
 8. Record partial fills, residual positions, holding time, exit reason and P&L.
 
-The public notebook uses generated inputs so it demonstrates this architecture without presenting historical performance as evidence.
+The [generator](../src/data/four_case_examples.py) uses the sign convention and a different random seed for each case. The simulated price process does not model settlement or the probability of hitting a barrier.

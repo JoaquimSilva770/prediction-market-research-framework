@@ -1,14 +1,13 @@
-# Market-Making Framework
+# Inventory and quotes
 
-The market-making module simulates quotes, fills and inventory using generated prices. Fill probabilities and costs are illustrative, not calibrated to a real market.
+In [notebook 03](../notebooks/03_market_making_backtester_skeleton.ipynb), I shift the quote midpoint by the position I already hold.
 
-Generic components:
+```text
+quote midpoint = fair value - inventory * skew
+bid = quote midpoint - spread / 2
+ask = quote midpoint + spread / 2
+```
 
-- an estimated fair value
-- a bid/ask spread
-- an inventory state
-- quote skew based on inventory pressure
-- a simplified fill model
-- P&L decomposition into spread capture, mark-to-market, costs, and inventory penalty
+With the notebook's spread of 0.04 and skew of 0.006, holding three units shifts both quotes down by 0.018. At a fair value of 0.50, I bid 0.462 and offer 0.502. Both prices are clipped to the interval from 0 to 1.
 
-A real strategy would require deeper modelling of queue priority, adverse selection, fill probability, market microstructure, and operational constraints.
+The notebook draws fills at random subject to the inventory limit. The fill probability does not respond to queue position or adverse selection. I track spread capture separately and mark inventory at fair value. The final series deducts transaction costs and a quadratic inventory penalty from cash plus marked inventory.

@@ -1,4 +1,4 @@
-"""Symmetric z-score signals and capped positions for synthetic examples."""
+"""Map z-scores to direction signals and bounded positions."""
 
 from __future__ import annotations
 
